@@ -1,0 +1,6 @@
+{
+  "email": {
+    "user": "your_email@163.com",
+    "pass": "your_smtp_authorization_code"
+  }
+}

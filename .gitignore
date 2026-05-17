@@ -1,0 +1,9 @@
+# Build artifacts
+gate_server/build/
+
+# Node
+node_modules/
+**/node_modules/
+
+# Secrets (use config.json.example)
+**/config.json

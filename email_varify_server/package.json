@@ -1,0 +1,19 @@
+{
+  "name": "email_varify_server",
+  "version": "1.0.0",
+  "description": "Varify gRPC server - send email verification code (course day08)",
+  "main": "server.js",
+  "scripts": {
+    "serve": "node server.js",
+    "test:proto": "node -e \"require('./proto'); console.log('proto ok')\""
+  },
+  "keywords": ["grpc", "nodemailer", "verify"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.10.0",
+    "@grpc/proto-loader": "^0.7.10",
+    "nodemailer": "^6.9.0",
+    "uuid": "^9.0.0"
+  }
+}
