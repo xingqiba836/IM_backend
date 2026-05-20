@@ -13,6 +13,7 @@ find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
 pkg_check_modules(JSONCPP REQUIRED jsoncpp)
 pkg_check_modules(GRPCPP REQUIRED grpc++)
+pkg_check_modules(HIREDIS REQUIRED hiredis)
 
 include(cmake/GrpcProtobuf.cmake)
 chat_backend_generate_grpc(${CMAKE_SOURCE_DIR}/proto/message.proto GRPC_GEN_SRCS)
@@ -25,6 +26,7 @@ set(COMMON_SOURCES
     src/AsioIOServicePool.cpp
     src/ConfigMgr.cpp
     src/VerifyGrpcClient.cpp
+    src/RedisMgr.cpp
     src/url_util.cpp
     src/http_util.cpp
 )
@@ -43,6 +45,7 @@ set(UNIT_TEST_SOURCES
     tests/http_util_test.cpp
     tests/const_test.cpp
     tests/config_mgr_test.cpp
+    tests/redis_mgr_test.cpp
     tests/logic_system_test.cpp
     tests/verify_code_post_test.cpp
     ${COMMON_SOURCES}
@@ -52,7 +55,7 @@ set(UNIT_TEST_SOURCES
 
 add_executable(GateServer ${GATESERVER_SOURCES})
 target_include_directories(GateServer PRIVATE ${CMAKE_SOURCE_DIR}/src ${GRPC_GEN_INC})
-target_include_directories(GateServer PRIVATE ${JSONCPP_INCLUDE_DIRS})
+target_include_directories(GateServer PRIVATE ${JSONCPP_INCLUDE_DIRS} ${HIREDIS_INCLUDE_DIRS})
 target_link_libraries(
     GateServer PRIVATE
     Boost::system
@@ -60,6 +63,7 @@ target_link_libraries(
     Threads::Threads
     ${JSONCPP_LIBRARIES}
     ${GRPCPP_LIBRARIES}
+    ${HIREDIS_LIBRARIES}
     ${Protobuf_LIBRARIES}
     protobuf
 )
@@ -74,7 +78,7 @@ target_link_libraries(test_jsoncpp PRIVATE ${JSONCPP_LIBRARIES})
 
 add_executable(unit_tests ${UNIT_TEST_SOURCES})
 target_include_directories(unit_tests PRIVATE ${CMAKE_SOURCE_DIR}/src ${GRPC_GEN_INC})
-target_include_directories(unit_tests PRIVATE ${JSONCPP_INCLUDE_DIRS})
+target_include_directories(unit_tests PRIVATE ${JSONCPP_INCLUDE_DIRS} ${HIREDIS_INCLUDE_DIRS})
 target_link_libraries(
     unit_tests PRIVATE
     GTest::gtest_main
@@ -83,6 +87,7 @@ target_link_libraries(
     Threads::Threads
     ${JSONCPP_LIBRARIES}
     ${GRPCPP_LIBRARIES}
+    ${HIREDIS_LIBRARIES}
     ${Protobuf_LIBRARIES}
     protobuf
 )

@@ -9,7 +9,7 @@
 | `gate_server/` | GateServer：对外 HTTP，对内 gRPC 客户端 |
 | `email_varify_server/` | VarifyServer：发邮箱验证码（gRPC） |
 
-启动顺序：**先 `email_varify_server`，再 `gate_server`**。
+启动顺序：**Redis** → **`email_varify_server`** → **`gate_server`**。
 
 ---
 
@@ -23,7 +23,7 @@ sudo apt install -y \
   build-essential cmake \
   libboost-all-dev libjsoncpp-dev \
   libgrpc++-dev libgrpc-dev protobuf-compiler-grpc \
-  libgtest-dev pkg-config
+  libgtest-dev libhiredis-dev redis-server pkg-config
 ```
 
 或使用脚本：
@@ -209,5 +209,6 @@ pkill GateServer
 - [day06 编译 gRPC](https://gitbookcpp.llfc.club/sections/cpp/project/day06.html)
 - [day07 GateServer 配置 gRPC 客户端](https://gitbookcpp.llfc.club/sections/cpp/project/day07.html)
 - [day08 Node 邮箱认证服务](https://gitbookcpp.llfc.club/sections/cpp/project/day08.html)
+- [day09 Redis 与 RedisMgr](https://gitbookcpp.llfc.club/sections/cpp/project/day09.html)
 
 更细的说明见各子目录 `README.md`。

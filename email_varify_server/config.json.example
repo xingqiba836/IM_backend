@@ -4,5 +4,10 @@
     "pass": "your_smtp_authorization_code",
     "host": "smtp.qq.com",
     "port": 465
+  },
+  "redis": {
+    "host": "127.0.0.1",
+    "port": 6379,
+    "passwd": ""
   }
 }

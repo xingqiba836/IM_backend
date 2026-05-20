@@ -14,6 +14,12 @@ cmake ..
 echo "==> Build all targets"
 cmake --build . -j"$(nproc)"
 
+echo "==> Check Redis (day09)"
+if ! redis-cli ping >/dev/null 2>&1; then
+  echo "Redis is not running. Start with: sudo service redis-server start"
+  exit 1
+fi
+
 VERIFY_PID=""
 GATE_PID=""
 cleanup() {

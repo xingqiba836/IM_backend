@@ -2,6 +2,7 @@
 #include "CServer.h"
 #include "ConfigMgr.h"
 #include "LogicSystem.h"
+#include "RedisMgr.h"
 #include "const.h"
 
 #include <boost/asio/signal_set.hpp>
@@ -20,6 +21,13 @@ int main()
         unsigned short port = static_cast<unsigned short>(std::stoi(gate_port_str));
 
         AsioIOServicePool::GetInstance();
+        try {
+            RedisMgr::GetInstance();
+        } catch (std::exception const& e) {
+            std::cerr << "Redis init failed: " << e.what() << std::endl;
+            return EXIT_FAILURE;
+        }
+
         net::io_context ioc{1};
         boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
         signals.async_wait([&ioc](const boost::system::error_code& error, int /*signal_number*/) {
