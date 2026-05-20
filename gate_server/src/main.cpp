@@ -1,3 +1,4 @@
+#include "AsioIOServicePool.h"
 #include "CServer.h"
 #include "ConfigMgr.h"
 #include "LogicSystem.h"
@@ -12,17 +13,20 @@
 int main()
 {
     try {
-        std::string gate_port_str = gCfgMgr["GateServer"]["Port"];
+        std::string gate_port_str = ConfigMgr::Inst()["GateServer"]["Port"];
         if (gate_port_str.empty()) {
             gate_port_str = "8080";
         }
         unsigned short port = static_cast<unsigned short>(std::stoi(gate_port_str));
+
+        AsioIOServicePool::GetInstance();
         net::io_context ioc{1};
         boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
         signals.async_wait([&ioc](const boost::system::error_code& error, int /*signal_number*/) {
             if (error) {
                 return;
             }
+            AsioIOServicePool::GetInstance()->Stop();
             ioc.stop();
         });
 

@@ -2,8 +2,8 @@ const nodemailer = require('nodemailer');
 const config_module = require('./config');
 
 const transport = nodemailer.createTransport({
-  host: 'smtp.163.com',
-  port: 465,
+  host: config_module.email_host,
+  port: config_module.email_port,
   secure: true,
   auth: {
     user: config_module.email_user,

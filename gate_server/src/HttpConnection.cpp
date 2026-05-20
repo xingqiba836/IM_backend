@@ -6,6 +6,8 @@
 
 #include <iostream>
 
+HttpConnection::HttpConnection(boost::asio::io_context& ioc) : _socket(ioc) {}
+
 HttpConnection::HttpConnection(tcp::socket socket) : _socket(std::move(socket)) {}
 
 void HttpConnection::Start()

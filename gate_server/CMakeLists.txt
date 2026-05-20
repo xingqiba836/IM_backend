@@ -22,7 +22,7 @@ set(GRPC_GEN_INC ${GRPC_GEN_DIR})
 
 set(COMMON_SOURCES
     ${GRPC_GEN_SRCS}
-    src/global_cfg.cpp
+    src/AsioIOServicePool.cpp
     src/ConfigMgr.cpp
     src/VerifyGrpcClient.cpp
     src/url_util.cpp
@@ -38,6 +38,7 @@ set(GATESERVER_SOURCES
 )
 
 set(UNIT_TEST_SOURCES
+    tests/asio_pool_test.cpp
     tests/url_util_test.cpp
     tests/http_util_test.cpp
     tests/const_test.cpp
@@ -58,17 +59,6 @@ target_link_libraries(
     Boost::filesystem
     Threads::Threads
     ${JSONCPP_LIBRARIES}
-    ${GRPCPP_LIBRARIES}
-    ${Protobuf_LIBRARIES}
-    protobuf
-)
-
-add_executable(VarifyServer src/verify_server_main.cpp ${GRPC_GEN_SRCS} src/global_cfg.cpp src/ConfigMgr.cpp)
-target_include_directories(VarifyServer PRIVATE ${CMAKE_SOURCE_DIR}/src ${GRPC_GEN_INC})
-target_link_libraries(
-    VarifyServer PRIVATE
-    Boost::filesystem
-    Threads::Threads
     ${GRPCPP_LIBRARIES}
     ${Protobuf_LIBRARIES}
     protobuf

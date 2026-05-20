@@ -9,9 +9,6 @@
 #include <json/reader.h>
 #include <json/value.h>
 
-class ConfigMgr;
-extern ConfigMgr gCfgMgr;
-
 namespace beast = boost::beast;
 namespace http = beast::http;
 namespace net = boost::asio;

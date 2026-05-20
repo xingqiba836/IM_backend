@@ -2,7 +2,7 @@
 
 项目位于 `chat_backend/gate_server/`。
 
-对应课程：[day03 boost](https://gitbookcpp.llfc.club/sections/cpp/project/day03.html) · [day04 HTTP](https://gitbookcpp.llfc.club/sections/cpp/project/day04.html) · [day05 POST/JSON](https://gitbookcpp.llfc.club/sections/cpp/project/day05.html) · [day06 编译 gRPC](https://gitbookcpp.llfc.club/sections/cpp/project/day06.html) · [day07 配置 gRPC](https://gitbookcpp.llfc.club/sections/cpp/project/day07.html)
+对应课程：[day03](https://gitbookcpp.llfc.club/sections/cpp/project/day03.html) · [day04](https://gitbookcpp.llfc.club/sections/cpp/project/day04.html) · [day05](https://gitbookcpp.llfc.club/sections/cpp/project/day05.html) · [day06](https://gitbookcpp.llfc.club/sections/cpp/project/day06.html) · [day07](https://gitbookcpp.llfc.club/sections/cpp/project/day07.html) · [day08](https://gitbookcpp.llfc.club/sections/cpp/project/day08.html)（含 IO 线程池、gRPC 连接池）
 
 ## 已安装依赖
 
@@ -34,19 +34,19 @@ Host = 127.0.0.1
 Port = 50051
 ```
 
-`ConfigMgr` 读取配置；`VerifyGrpcClient` 调用 `VarifyService::GetVarifyCode`。
+`ConfigMgr::Inst()` 读取配置；`AsioIOServicePool` 多线程处理连接；`VerifyGrpcClient` 通过 `RPConPool` 复用 gRPC stub。
 
 ## 编译与运行
 
 ```bash
-cd /home/hexing/chat_backend/gate_server/build
+cd gate_server/build
 cmake .. && cmake --build .
 
-# 终端 1：验证码 gRPC 服务
-./VarifyServer
+# 终端 1：验证码 gRPC 服务（Node，见 ../email_varify_server）
+cd ../email_varify_server && npm run serve
 
 # 终端 2：HTTP 网关
-./GateServer
+cd gate_server/build && ./GateServer
 ```
 
 `proto/message.proto` 由 CMake 自动生成 `message.pb.*` / `message.grpc.pb.*`。
@@ -86,9 +86,9 @@ ctest --output-on-failure
 | `const_test.cpp` | `ErrorCodes` |
 | `config_mgr_test.cpp` | `config.ini` 读取 |
 | `logic_system_test.cpp` | GET/POST 路由注册与查找 |
-| `verify_code_post_test.cpp` | `POST /get_varifycode` + gRPC（需 VarifyServer） |
+| `verify_code_post_test.cpp` | `POST /get_varifycode` + gRPC（需 Node 验证码服务） |
 
-回归会先启动 `VarifyServer`，跑完 22 个用例后再做 HTTP 冒烟测试。
+回归会先启动 `email_varify_server`（MOCK 模式），跑完用例后再做 HTTP 冒烟测试。
 
 ## 编译与测试（day03）
 
@@ -107,9 +107,9 @@ gate_server/
 ├── config.ini
 ├── cmake/GrpcProtobuf.cmake
 ├── src/
-│   ├── VerifyGrpcClient.*   # gRPC 客户端（day07）
-│   ├── ConfigMgr.*          # 配置管理
-│   └── verify_server_main.cpp
+│   ├── AsioIOServicePool.*  # IO 线程池（day08）
+│   ├── VerifyGrpcClient.*   # gRPC 客户端 + 连接池（day07/08）
+│   └── ConfigMgr.*          # 配置单例（day08）
 ├── tests/
 └── scripts/
     ├── install_grpc.sh

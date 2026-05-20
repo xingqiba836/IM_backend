@@ -14,6 +14,8 @@ if (fs.existsSync(configPath)) {
 
 const email_user = config.email?.user ?? '';
 const email_pass = config.email?.pass ?? '';
+const email_host = config.email?.host ?? 'smtp.qq.com';
+const email_port = config.email?.port ?? 465;
 const mysql_host = config.mysql?.host ?? '';
 const mysql_port = config.mysql?.port ?? '';
 const redis_host = config.redis?.host ?? '';
@@ -24,6 +26,8 @@ const code_prefix = 'code_';
 module.exports = {
   email_pass,
   email_user,
+  email_host,
+  email_port,
   mysql_host,
   mysql_port,
   redis_host,

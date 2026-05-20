@@ -11,10 +11,12 @@ class VerifyGrpcClient : public Singleton<VerifyGrpcClient> {
     friend class Singleton<VerifyGrpcClient>;
 
 public:
+    ~VerifyGrpcClient();
     message::GetVarifyRsp GetVarifyCode(const std::string& email);
 
 private:
     VerifyGrpcClient();
 
-    std::unique_ptr<message::VarifyService::Stub> stub_;
+    struct RPConPool;
+    std::unique_ptr<RPConPool> pool_;
 };

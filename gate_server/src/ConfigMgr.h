@@ -31,17 +31,16 @@ struct SectionInfo {
 
 class ConfigMgr {
 public:
-    ConfigMgr();
+    static ConfigMgr& Inst()
+    {
+        static ConfigMgr cfg_mgr;
+        return cfg_mgr;
+    }
+
     ~ConfigMgr() { _config_map.clear(); }
 
-    ConfigMgr(const ConfigMgr& src) : _config_map(src._config_map) {}
-    ConfigMgr& operator=(const ConfigMgr& src)
-    {
-        if (this != &src) {
-            _config_map = src._config_map;
-        }
-        return *this;
-    }
+    ConfigMgr(const ConfigMgr& src) = delete;
+    ConfigMgr& operator=(const ConfigMgr& src) = delete;
 
     SectionInfo operator[](const std::string& section) const
     {
@@ -53,5 +52,7 @@ public:
     }
 
 private:
+    ConfigMgr();
+
     std::map<std::string, SectionInfo> _config_map;
 };

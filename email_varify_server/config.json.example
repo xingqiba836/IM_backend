@@ -1,6 +1,8 @@
 {
   "email": {
-    "user": "your_email@163.com",
-    "pass": "your_smtp_authorization_code"
+    "user": "your_email@qq.com",
+    "pass": "your_smtp_authorization_code",
+    "host": "smtp.qq.com",
+    "port": 465
   }
 }

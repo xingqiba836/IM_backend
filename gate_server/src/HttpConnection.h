@@ -18,8 +18,11 @@ class HttpConnection : public std::enable_shared_from_this<HttpConnection> {
     FRIEND_TEST(VerifyCodePostTest, EmptyBodyReturnsJsonError);
 
 public:
+    explicit HttpConnection(boost::asio::io_context& ioc);
     explicit HttpConnection(tcp::socket socket);
     void Start();
+
+    tcp::socket& GetSocket() { return _socket; }
 
     std::string _get_url;
     std::unordered_map<std::string, std::string> _get_params;

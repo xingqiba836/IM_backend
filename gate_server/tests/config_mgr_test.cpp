@@ -5,11 +5,11 @@
 
 TEST(ConfigMgrTest, ReadsGateServerPort)
 {
-    EXPECT_FALSE(gCfgMgr["GateServer"]["Port"].empty());
+    EXPECT_FALSE(ConfigMgr::Inst()["GateServer"]["Port"].empty());
 }
 
 TEST(ConfigMgrTest, ReadsVarifyServerEndpoint)
 {
-    EXPECT_FALSE(gCfgMgr["VarifyServer"]["Host"].empty());
-    EXPECT_FALSE(gCfgMgr["VarifyServer"]["Port"].empty());
+    EXPECT_FALSE(ConfigMgr::Inst()["VarifyServer"]["Host"].empty());
+    EXPECT_FALSE(ConfigMgr::Inst()["VarifyServer"]["Port"].empty());
 }
