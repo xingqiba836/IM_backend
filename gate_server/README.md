@@ -12,7 +12,7 @@
 | hiredis | 0.14.1 | `libhiredis-dev` |
 | MySQL Connector/C++ | 1.1.12 | `libmysqlcppconn-dev` |
 | Redis 服务 | 6.0.16 | `redis-server`，默认 `127.0.0.1:6379` |
-| MySQL 服务 | 8.0 | `mysql-server` 或 Docker `llfcmysql` |
+| MySQL 服务 | 8.0 | `mysql-server` 或 Docker `im-mysql` |
 | 编译器 | g++ 11.4 | Ubuntu 22.04 |
 
 ### 安装 Redis（WSL）
@@ -26,7 +26,7 @@ redis-cli ping   # PONG
 若使用 `6380` 端口与密码 `123456`，可用 Docker：
 
 ```bash
-docker run -d --name llfc-redis -p 6380:6379 redis --requirepass "123456"
+docker run -d --name im-redis -p 6380:6379 redis --requirepass "123456"
 ```
 
 并修改 `config.ini` 中 `[Redis]` 的 `Port` / `Passwd`。
@@ -38,7 +38,7 @@ docker run -d --name llfc-redis -p 6380:6379 redis --requirepass "123456"
 ./scripts/install_grpc.sh --from-source   # 从 gitee 编译 v1.34.0（较慢）
 ```
 
-参考：[Linux 配置和使用 grpc](https://gitbookcpp.llfc.club/sections/cpp/distribute/asio27.html)
+gRPC 安装说明见 `scripts/install_grpc.sh`。
 
 ## 配置
 
@@ -55,7 +55,7 @@ Host = 127.0.0.1
 Port = 3306
 User = root
 Passwd = 123456
-Schema = llfc
+Schema = im_db
 [Redis]
 Host = 127.0.0.1
 Port = 6379
@@ -78,7 +78,7 @@ sudo apt install -y mysql-server libmysqlcppconn-dev
 # 将 config.ini 中 [Mysql] Port 改为 3308
 ```
 
-初始化脚本：`sql/init_llfc.sql`（库 `llfc`、`user` / `user_id` 表、存储过程 `reg_user`）。
+初始化脚本：`sql/init_db.sql`（库 `im_db`、`user` / `user_id` 表、存储过程 `reg_user`）。
 
 `ConfigMgr::Inst()` 读取配置；`MysqlMgr` + `MysqlDao` + `MySqlPool` 调用 `reg_user`；`RedisMgr` 用 `code_` + email 校验验证码（与 VarifyServer 一致）。
 

@@ -7,8 +7,8 @@ MYSQL_ROOT="${ROOT}/mysql"
 CONFIG_DIR="${MYSQL_ROOT}/config"
 DATA_DIR="${MYSQL_ROOT}/data"
 LOGS_DIR="${MYSQL_ROOT}/logs"
-SQL_INIT="${ROOT}/gate_server/sql/init_llfc.sql"
-CONTAINER_NAME="llfcmysql"
+SQL_INIT="${ROOT}/gate_server/sql/init_db.sql"
+CONTAINER_NAME="im-mysql"
 HOST_PORT=3308
 ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-123456}"
 
@@ -78,5 +78,5 @@ echo "==> Allow remote root (optional, for Navicat)"
 
 echo ""
 echo "MySQL ready:"
-echo "  Host: 127.0.0.1  Port: ${HOST_PORT}  User: root  Password: ${ROOT_PASSWORD}  Schema: llfc"
+echo "  Host: 127.0.0.1  Port: ${HOST_PORT}  User: root  Password: ${ROOT_PASSWORD}  Schema: im_db"
 echo "  Container: ${CONTAINER_NAME}"

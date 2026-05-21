@@ -5,15 +5,15 @@
 TEST(RedisMgrTest, BasicOperations)
 {
     auto mgr = RedisMgr::GetInstance();
-    ASSERT_TRUE(mgr->Set("blogwebsite", "llfc.club"));
+    ASSERT_TRUE(mgr->Set("site_key", "example.com"));
 
     std::string value;
     ASSERT_TRUE(mgr->Get("blogwebsite", value));
-    EXPECT_EQ(value, "llfc.club");
+    EXPECT_EQ(value, "example.com");
     EXPECT_FALSE(mgr->Get("nonekey", value));
 
-    ASSERT_TRUE(mgr->HSet("bloginfo", "blogwebsite", "llfc.club"));
-    EXPECT_EQ(mgr->HGet("bloginfo", "blogwebsite"), "llfc.club");
+    ASSERT_TRUE(mgr->HSet("hash_key", "site_key", "example.com"));
+    EXPECT_EQ(mgr->HGet("hash_key", "site_key"), "example.com");
     ASSERT_TRUE(mgr->ExistsKey("bloginfo"));
     ASSERT_TRUE(mgr->Del("bloginfo"));
     EXPECT_FALSE(mgr->ExistsKey("bloginfo"));

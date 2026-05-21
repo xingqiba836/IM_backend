@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SQL_INIT="${ROOT}/gate_server/sql/init_llfc.sql"
+SQL_INIT="${ROOT}/gate_server/sql/init_db.sql"
 ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-123456}"
 
 if ! command -v mysql >/dev/null 2>&1; then
@@ -19,4 +19,4 @@ mysql -uroot -e \
 
 mysql -uroot -p"${ROOT_PASSWORD}" < "${SQL_INIT}"
 
-echo "MySQL ready: 127.0.0.1:3306 user=root password=${ROOT_PASSWORD} schema=llfc"
+echo "MySQL ready: 127.0.0.1:3306 user=root password=${ROOT_PASSWORD} schema=im_db"
