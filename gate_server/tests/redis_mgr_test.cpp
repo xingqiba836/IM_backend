@@ -32,7 +32,7 @@ TEST(RedisMgrTest, BasicOperations)
 TEST(RedisMgrTest, SetExExpiresKey)
 {
     auto mgr = RedisMgr::GetInstance();
-    const std::string key = "day09_setex_test";
+    const std::string key = "setex_test_key";
     ASSERT_TRUE(mgr->SetEx(key, "code123", 180));
     std::string value;
     ASSERT_TRUE(mgr->Get(key, value));

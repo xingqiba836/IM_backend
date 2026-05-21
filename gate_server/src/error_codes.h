@@ -4,4 +4,8 @@ enum ErrorCodes {
     Success = 0,
     Error_Json = 1001,
     RPCFailed = 1002,
+    VarifyExpired = 1003,
+    VarifyCodeErr = 1004,
+    UserExist = 1005,
+    PasswdErr = 1006,
 };

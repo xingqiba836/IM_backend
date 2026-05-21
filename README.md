@@ -202,13 +202,4 @@ pkill GateServer
 
 ---
 
-## 课程文档
-
-- [day04 beast HTTP](https://gitbookcpp.llfc.club/sections/cpp/project/day04.html)
-- [day05 POST/JSON](https://gitbookcpp.llfc.club/sections/cpp/project/day05.html)
-- [day06 编译 gRPC](https://gitbookcpp.llfc.club/sections/cpp/project/day06.html)
-- [day07 GateServer 配置 gRPC 客户端](https://gitbookcpp.llfc.club/sections/cpp/project/day07.html)
-- [day08 Node 邮箱认证服务](https://gitbookcpp.llfc.club/sections/cpp/project/day08.html)
-- [day09 Redis 与 RedisMgr](https://gitbookcpp.llfc.club/sections/cpp/project/day09.html)
-
 更细的说明见各子目录 `README.md`。

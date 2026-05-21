@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WSL/Linux gRPC setup (course day06 / Linux 文档)
+# WSL/Linux gRPC setup
 # 快速方式：apt（推荐，与本项目 CMake 默认一致）
 set -euo pipefail
 

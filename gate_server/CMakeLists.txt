@@ -15,6 +15,8 @@ pkg_check_modules(JSONCPP REQUIRED jsoncpp)
 pkg_check_modules(GRPCPP REQUIRED grpc++)
 pkg_check_modules(HIREDIS REQUIRED hiredis)
 
+find_library(MYSQLCPPCONN_LIB mysqlcppconn REQUIRED)
+
 include(cmake/GrpcProtobuf.cmake)
 chat_backend_generate_grpc(${CMAKE_SOURCE_DIR}/proto/message.proto GRPC_GEN_SRCS)
 
@@ -27,6 +29,8 @@ set(COMMON_SOURCES
     src/ConfigMgr.cpp
     src/VerifyGrpcClient.cpp
     src/RedisMgr.cpp
+    src/MysqlDao.cpp
+    src/MysqlMgr.cpp
     src/url_util.cpp
     src/http_util.cpp
 )
@@ -48,6 +52,7 @@ set(UNIT_TEST_SOURCES
     tests/redis_mgr_test.cpp
     tests/logic_system_test.cpp
     tests/verify_code_post_test.cpp
+    tests/user_register_test.cpp
     ${COMMON_SOURCES}
     src/LogicSystem.cpp
     src/HttpConnection.cpp
@@ -64,6 +69,7 @@ target_link_libraries(
     ${JSONCPP_LIBRARIES}
     ${GRPCPP_LIBRARIES}
     ${HIREDIS_LIBRARIES}
+    ${MYSQLCPPCONN_LIB}
     ${Protobuf_LIBRARIES}
     protobuf
 )
@@ -88,6 +94,7 @@ target_link_libraries(
     ${JSONCPP_LIBRARIES}
     ${GRPCPP_LIBRARIES}
     ${HIREDIS_LIBRARIES}
+    ${MYSQLCPPCONN_LIB}
     ${Protobuf_LIBRARIES}
     protobuf
 )

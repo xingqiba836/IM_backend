@@ -18,8 +18,8 @@ const email_host = config.email?.host ?? 'smtp.qq.com';
 const email_port = config.email?.port ?? 465;
 const mysql_host = config.mysql?.host ?? '';
 const mysql_port = config.mysql?.port ?? '';
-const redis_host = config.redis?.host ?? '';
-const redis_port = config.redis?.port ?? '';
+const redis_host = config.redis?.host ?? '127.0.0.1';
+const redis_port = config.redis?.port ?? 6379;
 const redis_passwd = config.redis?.passwd ?? '';
 const code_prefix = 'code_';
 

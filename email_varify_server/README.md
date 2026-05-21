@@ -1,8 +1,6 @@
-# email_varify_server（day08）
+# email_varify_server
 
-Node.js 实现的验证码 gRPC 服务，对应课程：[nodejs实现邮箱认证服务](https://gitbookcpp.llfc.club/sections/cpp/project/day08.html)。
-
-GateServer 通过 gRPC 调用本服务，向用户邮箱发送验证码。
+Node.js 实现的验证码 gRPC 服务。GateServer 通过 gRPC 调用本服务；验证码写入 Redis（key=`code_`+邮箱，默认 TTL 600 秒），有效期内重复请求复用同一验证码。
 
 ## 环境
 
@@ -20,10 +18,19 @@ cp config.json.example config.json
 {
   "email": {
     "user": "your_email@163.com",
-    "pass": "your_smtp_authorization_code"
+    "pass": "your_smtp_authorization_code",
+    "host": "smtp.qq.com",
+    "port": 465
+  },
+  "redis": {
+    "host": "127.0.0.1",
+    "port": 6379,
+    "passwd": ""
   }
 }
 ```
+
+需先启动本机 Redis（与 `gate_server` 的 `[Redis]` 可共用同一实例）。
 
 ## 安装与运行
 
@@ -59,5 +66,14 @@ curl -X POST http://127.0.0.1:8080/get_varifycode \
 | `proto.js` | 动态加载 proto |
 | `config.js` / `config.json` | 邮箱账号配置 |
 | `email.js` | nodemailer 发信 |
+| `redis.js` | ioredis 封装 |
 | `server.js` | gRPC `GetVarifyCode` 实现 |
 | `const.js` | 错误码常量 |
+
+## 错误码（gRPC / 经 GateServer 转 JSON `error`）
+
+| 值 | 含义 |
+|----|------|
+| `0` | 成功 |
+| `1` | Redis 写入失败 |
+| `2` | 发信异常 |

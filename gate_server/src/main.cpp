@@ -2,6 +2,7 @@
 #include "CServer.h"
 #include "ConfigMgr.h"
 #include "LogicSystem.h"
+#include "MysqlMgr.h"
 #include "RedisMgr.h"
 #include "const.h"
 
@@ -25,6 +26,12 @@ int main()
             RedisMgr::GetInstance();
         } catch (std::exception const& e) {
             std::cerr << "Redis init failed: " << e.what() << std::endl;
+            return EXIT_FAILURE;
+        }
+        try {
+            MysqlMgr::GetInstance();
+        } catch (std::exception const& e) {
+            std::cerr << "MySQL init failed: " << e.what() << std::endl;
             return EXIT_FAILURE;
         }
 

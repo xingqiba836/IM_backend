@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# day09: Redis server + hiredis (WSL/Ubuntu)
+# Redis server + hiredis (WSL/Ubuntu)
 set -euo pipefail
 
 sudo apt-get update

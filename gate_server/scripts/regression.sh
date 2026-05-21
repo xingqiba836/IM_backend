@@ -14,7 +14,7 @@ cmake ..
 echo "==> Build all targets"
 cmake --build . -j"$(nproc)"
 
-echo "==> Check Redis (day09)"
+echo "==> Check Redis"
 if ! redis-cli ping >/dev/null 2>&1; then
   echo "Redis is not running. Start with: sudo service redis-server start"
   exit 1
@@ -37,7 +37,7 @@ if [[ ! -d "${EMAIL_SERVER}/node_modules" ]]; then
   (cd "${EMAIL_SERVER}" && npm install)
 fi
 
-echo "==> Start Node VarifyServer (day08, MOCK mode for CI)"
+echo "==> Start Node VarifyServer (MOCK mode for CI)"
 VARIFY_MOCK=1 npm run serve --prefix "${EMAIL_SERVER}" &
 VERIFY_PID=$!
 sleep 2

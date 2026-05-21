@@ -2,20 +2,20 @@
 
 项目位于 `chat_backend/gate_server/`。
 
-对应课程：[day03](https://gitbookcpp.llfc.club/sections/cpp/project/day03.html) · … · [day08](https://gitbookcpp.llfc.club/sections/cpp/project/day08.html) · [day09 Redis](https://gitbookcpp.llfc.club/sections/cpp/project/day09.html)
-
 ## 已安装依赖
 
 | 组件 | 版本 | 说明 |
 |------|------|------|
 | Boost | 1.74.0 | `libboost-all-dev` |
 | jsoncpp | 1.9.5 | `libjsoncpp-dev` |
-| gRPC | 1.30.2 | `libgrpc++-dev` `protobuf-compiler-grpc`（WSL apt，等价 day06 编译产物） |
-| hiredis | 0.14.1 | `libhiredis-dev`（day09） |
+| gRPC | 1.30.2 | `libgrpc++-dev` `protobuf-compiler-grpc`（WSL apt） |
+| hiredis | 0.14.1 | `libhiredis-dev` |
+| MySQL Connector/C++ | 1.1.12 | `libmysqlcppconn-dev` |
 | Redis 服务 | 6.0.16 | `redis-server`，默认 `127.0.0.1:6379` |
+| MySQL 服务 | 8.0 | `mysql-server` 或 Docker `llfcmysql` |
 | 编译器 | g++ 11.4 | Ubuntu 22.04 |
 
-### 安装 Redis（day09 WSL）
+### 安装 Redis（WSL）
 
 ```bash
 sudo apt install -y redis-server libhiredis-dev
@@ -23,7 +23,7 @@ sudo service redis-server start
 redis-cli ping   # PONG
 ```
 
-课程示例使用 `6380` + 密码 `123456` 时，可用 Docker：
+若使用 `6380` 端口与密码 `123456`，可用 Docker：
 
 ```bash
 docker run -d --name llfc-redis -p 6380:6379 redis --requirepass "123456"
@@ -31,16 +31,16 @@ docker run -d --name llfc-redis -p 6380:6379 redis --requirepass "123456"
 
 并修改 `config.ini` 中 `[Redis]` 的 `Port` / `Passwd`。
 
-### 安装 gRPC（day06 WSL 等价）
+### 安装 gRPC（WSL）
 
 ```bash
 ./scripts/install_grpc.sh          # apt 快速安装（推荐）
-./scripts/install_grpc.sh --from-source   # 从 gitee 编译 v1.34.0（慢，与课程一致）
+./scripts/install_grpc.sh --from-source   # 从 gitee 编译 v1.34.0（较慢）
 ```
 
 参考：[Linux 配置和使用 grpc](https://gitbookcpp.llfc.club/sections/cpp/distribute/asio27.html)
 
-## 配置（day07）
+## 配置
 
 `config.ini`（构建时复制到 `build/`）：
 
@@ -50,13 +50,37 @@ Port = 8080
 [VarifyServer]
 Host = 127.0.0.1
 Port = 50051
+[Mysql]
+Host = 127.0.0.1
+Port = 3306
+User = root
+Passwd = 123456
+Schema = llfc
 [Redis]
 Host = 127.0.0.1
 Port = 6379
 Passwd =
 ```
 
-`ConfigMgr::Inst()` 读取配置；`AsioIOServicePool` 多线程处理连接；`VerifyGrpcClient` 通过 `RPConPool` 复用 gRPC stub；`RedisMgr` 通过 `RedisConPool` 访问 Redis（`Set`/`Get`/`SetEx` 等，验证码 3 分钟过期将在后续接入 VarifyServer）。
+### 安装 MySQL
+
+**WSL / Ubuntu（本机 apt，端口 3306）：**
+
+```bash
+sudo apt install -y mysql-server libmysqlcppconn-dev
+./scripts/install_mysql_apt.sh
+```
+
+**Docker（映射端口 3308，需先启动 Docker Desktop）：**
+
+```bash
+./scripts/install_mysql.sh
+# 将 config.ini 中 [Mysql] Port 改为 3308
+```
+
+初始化脚本：`sql/init_llfc.sql`（库 `llfc`、`user` / `user_id` 表、存储过程 `reg_user`）。
+
+`ConfigMgr::Inst()` 读取配置；`MysqlMgr` + `MysqlDao` + `MySqlPool` 调用 `reg_user`；`RedisMgr` 用 `code_` + email 校验验证码（与 VarifyServer 一致）。
 
 ## 编译与运行
 
@@ -77,12 +101,18 @@ cd gate_server/build && ./GateServer
 
 - `GET /get_test` → `receive get_test req`
 - `GET /get_test?key1=value1&key2=value2` → 返回解析后的查询参数
-- `POST /get_varifycode`（JSON body）→ 验证码接口（[day05](https://gitbookcpp.llfc.club/sections/cpp/project/day05.html)）
+- `POST /get_varifycode`（JSON body）→ 获取邮箱验证码
+- `POST /user_register`（JSON body）→ 用户注册
 
 ```bash
 curl -X POST http://127.0.0.1:8080/get_varifycode \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com"}'
+
+# 先拿到验证码（MOCK 模式固定 123456，且会写入 Redis）
+curl -X POST http://127.0.0.1:8080/user_register \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice","email":"test@example.com","passwd":"pwd","confirm":"pwd","varifycode":"123456"}'
 ```
 
 ## 单元测试与回归（Google Test）
@@ -113,7 +143,7 @@ ctest --output-on-failure
 
 回归会先启动 `email_varify_server`（MOCK 模式），跑完用例后再做 HTTP 冒烟测试。
 
-## 编译与测试（day03）
+## 编译与测试
 
 ```bash
 cd /home/hexing/chat_backend/gate_server/build
@@ -130,10 +160,11 @@ gate_server/
 ├── config.ini
 ├── cmake/GrpcProtobuf.cmake
 ├── src/
-│   ├── AsioIOServicePool.*  # IO 线程池（day08）
-│   ├── VerifyGrpcClient.*   # gRPC 客户端 + 连接池（day07/08）
-│   ├── RedisMgr.*           # Redis 客户端 + 连接池（day09）
-│   └── ConfigMgr.*          # 配置单例（day08）
+│   ├── AsioIOServicePool.*  # IO 线程池
+│   ├── VerifyGrpcClient.*   # gRPC 客户端 + 连接池
+│   ├── RedisMgr.*           # Redis 客户端 + 连接池
+│   ├── MysqlMgr.*           # MySQL 访问层
+│   └── ConfigMgr.*          # 配置单例
 ├── tests/
 └── scripts/
     ├── install_grpc.sh
