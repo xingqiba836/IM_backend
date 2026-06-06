@@ -19,6 +19,11 @@ class HttpConnection : public std::enable_shared_from_this<HttpConnection> {
     FRIEND_TEST(UserRegisterTest, PasswordMismatch);
     FRIEND_TEST(UserRegisterTest, VerifyExpiredWithoutRedis);
     FRIEND_TEST(UserRegisterTest, RegisterSuccessWhenRedisAndMysqlReady);
+    FRIEND_TEST(ResetPwdTest, EmailNotMatchWhenUserUnknown);
+    FRIEND_TEST(ResetPwdTest, VerifyCodeMismatch);
+    FRIEND_TEST(ResetPwdTest, ResetSuccessWhenUserExists);
+    FRIEND_TEST(UserLoginTest, InvalidPassword);
+    FRIEND_TEST(UserLoginTest, LoginSuccessWhenStatusServerReady);
 
 public:
     explicit HttpConnection(boost::asio::io_context& ioc);

@@ -1,4 +1,5 @@
 #include "error_codes.h"
+#include "const.h"
 
 #include <gtest/gtest.h>
 
@@ -11,4 +12,14 @@ TEST(ErrorCodesTest, EnumValues)
     EXPECT_EQ(ErrorCodes::VarifyCodeErr, 1004);
     EXPECT_EQ(ErrorCodes::UserExist, 1005);
     EXPECT_EQ(ErrorCodes::PasswdErr, 1006);
+    EXPECT_EQ(ErrorCodes::EmailNotMatch, 1007);
+    EXPECT_EQ(ErrorCodes::PasswdUpFailed, 1008);
+    EXPECT_EQ(ErrorCodes::PasswdInvalid, 1009);
+    EXPECT_EQ(ErrorCodes::RPCGetFailed, 1010);
+}
+
+TEST(XorStringTest, DoubleXorRestoresOriginal)
+{
+    const std::string plain = "123456789";
+    EXPECT_EQ(xorString(xorString(plain)), plain);
 }

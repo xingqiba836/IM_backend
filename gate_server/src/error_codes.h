@@ -8,4 +8,8 @@ enum ErrorCodes {
     VarifyCodeErr = 1004,
     UserExist = 1005,
     PasswdErr = 1006,
+    EmailNotMatch = 1007,
+    PasswdUpFailed = 1008,
+    PasswdInvalid = 1009,
+    RPCGetFailed = 1010,
 };

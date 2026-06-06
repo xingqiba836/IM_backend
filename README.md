@@ -7,9 +7,10 @@
 | 目录 | 说明 |
 |------|------|
 | `gate_server/` | GateServer：对外 HTTP，对内 gRPC 客户端 |
+| `status_server/` | StatusServer：分配聊天服务器与 token（gRPC） |
 | `email_varify_server/` | VarifyServer：发邮箱验证码（gRPC） |
 
-启动顺序：**Redis** → **`email_varify_server`** → **`gate_server`**。
+启动顺序：**Redis** → **MySQL** → **`email_varify_server`** → **`status_server`** → **`gate_server`**。
 
 ---
 

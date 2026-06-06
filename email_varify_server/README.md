@@ -1,6 +1,6 @@
 # email_varify_server
 
-Node.js 实现的验证码 gRPC 服务。GateServer 通过 gRPC 调用本服务；验证码写入 Redis（key=`code_`+邮箱，默认 TTL 600 秒），有效期内重复请求复用同一验证码。
+Node.js 实现的验证码 gRPC 服务。GateServer 通过 gRPC 调用本服务；验证码写入 Redis（key=`email_varify_code_`+邮箱，默认 TTL 600 秒），有效期内重复请求复用同一验证码。
 
 ## 环境
 

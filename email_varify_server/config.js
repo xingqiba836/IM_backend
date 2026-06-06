@@ -21,7 +21,7 @@ const mysql_port = config.mysql?.port ?? '';
 const redis_host = config.redis?.host ?? '127.0.0.1';
 const redis_port = config.redis?.port ?? 6379;
 const redis_passwd = config.redis?.passwd ?? '';
-const code_prefix = 'code_';
+const code_prefix = 'email_varify_code_';
 
 module.exports = {
   email_pass,

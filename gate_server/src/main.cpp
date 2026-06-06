@@ -4,6 +4,7 @@
 #include "LogicSystem.h"
 #include "MysqlMgr.h"
 #include "RedisMgr.h"
+#include "StatusGrpcClient.h"
 #include "const.h"
 
 #include <boost/asio/signal_set.hpp>
@@ -32,6 +33,12 @@ int main()
             MysqlMgr::GetInstance();
         } catch (std::exception const& e) {
             std::cerr << "MySQL init failed: " << e.what() << std::endl;
+            return EXIT_FAILURE;
+        }
+        try {
+            StatusGrpcClient::GetInstance();
+        } catch (std::exception const& e) {
+            std::cerr << "StatusGrpcClient init failed: " << e.what() << std::endl;
             return EXIT_FAILURE;
         }
 

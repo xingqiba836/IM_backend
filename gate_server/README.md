@@ -80,7 +80,7 @@ sudo apt install -y mysql-server libmysqlcppconn-dev
 
 初始化脚本：`sql/init_db.sql`（库 `im_db`、`user` / `user_id` 表、存储过程 `reg_user`）。
 
-`ConfigMgr::Inst()` 读取配置；`MysqlMgr` + `MysqlDao` + `MySqlPool` 调用 `reg_user`；`RedisMgr` 用 `code_` + email 校验验证码（与 VarifyServer 一致）。
+`ConfigMgr::Inst()` 读取配置；`MysqlMgr` + `MysqlDao` + `MySqlPool` 调用 `reg_user`；`RedisMgr` 用 `email_varify_code_` + email 校验验证码（与 VarifyServer 一致）。
 
 ## 编译与运行
 
@@ -103,16 +103,26 @@ cd gate_server/build && ./GateServer
 - `GET /get_test?key1=value1&key2=value2` → 返回解析后的查询参数
 - `POST /get_varifycode`（JSON body）→ 获取邮箱验证码
 - `POST /user_register`（JSON body）→ 用户注册
+- `POST /reset_pwd`（JSON body）→ 重置密码
+- `POST /user_login`（JSON body）→ 用户登录，返回聊天服务器 host/port/token
 
 ```bash
 curl -X POST http://127.0.0.1:8080/get_varifycode \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com"}'
 
-# 先拿到验证码（MOCK 模式固定 123456，且会写入 Redis）
+# 先拿到验证码（响应 JSON 中的 code 字段，MOCK 模式同样为 6 位随机数字）
+curl -X POST http://127.0.0.1:8080/get_varifycode \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com"}'
+
 curl -X POST http://127.0.0.1:8080/user_register \
   -H "Content-Type: application/json" \
-  -d '{"user":"alice","email":"test@example.com","passwd":"pwd","confirm":"pwd","varifycode":"123456"}'
+  -d '{"user":"alice","email":"test@example.com","passwd":"pwd","confirm":"pwd","varifycode":"<上一步返回的code>"}'
+
+curl -X POST http://127.0.0.1:8080/reset_pwd \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice","email":"test@example.com","passwd":"newpwd","varifycode":"<上一步返回的code>"}'
 ```
 
 ## 单元测试与回归（Google Test）

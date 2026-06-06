@@ -28,11 +28,13 @@ set(COMMON_SOURCES
     src/AsioIOServicePool.cpp
     src/ConfigMgr.cpp
     src/VerifyGrpcClient.cpp
+    src/StatusGrpcClient.cpp
     src/RedisMgr.cpp
     src/MysqlDao.cpp
     src/MysqlMgr.cpp
     src/url_util.cpp
     src/http_util.cpp
+    src/const.cpp
 )
 
 set(GATESERVER_SOURCES
@@ -53,6 +55,8 @@ set(UNIT_TEST_SOURCES
     tests/logic_system_test.cpp
     tests/verify_code_post_test.cpp
     tests/user_register_test.cpp
+    tests/reset_pwd_test.cpp
+    tests/user_login_test.cpp
     ${COMMON_SOURCES}
     src/LogicSystem.cpp
     src/HttpConnection.cpp

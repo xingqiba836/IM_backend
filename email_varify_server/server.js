@@ -1,5 +1,4 @@
 const grpc = require('@grpc/grpc-js');
-const { v4: uuidv4 } = require('uuid');
 
 const message_proto = require('./proto');
 const emailModule = require('./email');
@@ -10,18 +9,15 @@ const redis_module = require('./redis');
 /** 验证码在 Redis 中的 TTL（秒），600 表示 10 分钟内可复用 */
 const VERIFY_CODE_TTL_SEC = 600;
 
+/** 生成 6 位数字验证码 */
 function generateVerifyCode() {
-  let uniqueId = uuidv4().replace(/-/g, '');
-  if (uniqueId.length > 4) {
-    uniqueId = uniqueId.substring(0, 4);
-  }
-  return uniqueId;
+  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 async function GetVarifyCode(call, callback) {
   console.log('email is ', call.request.email);
   if (process.env.VARIFY_MOCK === '1') {
-    const code = '123456';
+    const code = generateVerifyCode();
     const redisKey = const_module.code_prefix + call.request.email;
     try {
       await redis_module.SetRedisExpire(redisKey, code, VERIFY_CODE_TTL_SEC);

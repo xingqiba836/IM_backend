@@ -1,5 +1,7 @@
 # Build artifacts
 gate_server/build/
+chat_server/build/
+status_server/build/
 
 # Node
 node_modules/

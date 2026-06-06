@@ -1,4 +1,4 @@
-const code_prefix = 'code_';
+const code_prefix = 'email_varify_code_';
 
 const Errors = {
   Success: 0,
