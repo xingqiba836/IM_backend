@@ -1,8 +1,12 @@
 #include "CSession.h"
 
 #include "CServer.h"
+#include "ConfigMgr.h"
 #include "LogicNode.h"
 #include "LogicSystem.h"
+#include "RedisMgr.h"
+#include "UserMgr.h"
+#include "const.h"
 
 #include <boost/uuid/uuid.hpp>
 #include <boost/uuid/uuid_generators.hpp>
@@ -19,6 +23,7 @@ CSession::CSession(boost::asio::io_context& io_context, CServer* server)
     boost::uuids::uuid uuid = boost::uuids::random_generator()();
     _uuid = boost::uuids::to_string(uuid);
     _recv_head_node = std::make_shared<RecvNode>(HEAD_TOTAL_LEN, 0);
+    UpdateHeartbeat();
 }
 
 CSession::~CSession()
@@ -39,7 +44,42 @@ void CSession::Start()
 void CSession::Close()
 {
     _b_close = true;
-    _socket.close();
+    boost::system::error_code ec;
+    _socket.close(ec);
+}
+
+void CSession::UpdateHeartbeat()
+{
+    _last_heartbeat = std::time(nullptr);
+}
+
+bool CSession::IsHeartbeatExpired(std::time_t now)
+{
+    double diff_sec = std::difftime(now, _last_heartbeat);
+    if (diff_sec > HEARTBEAT_TIMEOUT_SEC) {
+        std::cout << "heartbeat expired, session id is " << _uuid << " uid is " << _user_uid
+                  << std::endl;
+        return true;
+    }
+    return false;
+}
+
+void CSession::DealExceptionSession()
+{
+    auto self = shared_from_this();
+    if (_user_uid != 0) {
+        auto uid_str = std::to_string(_user_uid);
+        auto cur = UserMgr::GetInstance()->GetSession(_user_uid);
+        // Only clear redis location if this session still owns the uid binding.
+        if (cur && cur->GetUuid() == _uuid) {
+            std::string to_ip;
+            auto self_name = ConfigMgr::Inst()["SelfServer"]["Name"];
+            if (RedisMgr::GetInstance()->Get(USERIPPREFIX + uid_str, to_ip) && to_ip == self_name) {
+                RedisMgr::GetInstance()->Del(USERIPPREFIX + uid_str);
+            }
+        }
+    }
+    _server->ClearSession(_uuid);
 }
 
 void CSession::asyncReadFull(
@@ -82,7 +122,12 @@ void CSession::AsyncReadHead(int total_len)
             if (ec) {
                 std::cout << "handle read failed, error is " << ec.message() << std::endl;
                 Close();
-                _server->ClearSession(_uuid);
+                DealExceptionSession();
+                return;
+            }
+
+            if (!_server->CheckValid(_uuid)) {
+                Close();
                 return;
             }
 
@@ -90,7 +135,7 @@ void CSession::AsyncReadHead(int total_len)
                 std::cout << "read length not match, read [" << bytes_transfered << "] , total ["
                           << total_len << "]" << std::endl;
                 Close();
-                _server->ClearSession(_uuid);
+                DealExceptionSession();
                 return;
             }
 
@@ -104,7 +149,8 @@ void CSession::AsyncReadHead(int total_len)
 
             if (msg_id > MAX_LENGTH) {
                 std::cout << "invalid msg_id is " << msg_id << std::endl;
-                _server->ClearSession(_uuid);
+                Close();
+                DealExceptionSession();
                 return;
             }
 
@@ -115,7 +161,8 @@ void CSession::AsyncReadHead(int total_len)
 
             if (msg_len > MAX_LENGTH) {
                 std::cout << "invalid data length is " << msg_len << std::endl;
-                _server->ClearSession(_uuid);
+                Close();
+                DealExceptionSession();
                 return;
             }
 
@@ -136,7 +183,12 @@ void CSession::AsyncReadBody(int total_len)
             if (ec) {
                 std::cout << "handle read failed, error is " << ec.message() << std::endl;
                 Close();
-                _server->ClearSession(_uuid);
+                DealExceptionSession();
+                return;
+            }
+
+            if (!_server->CheckValid(_uuid)) {
+                Close();
                 return;
             }
 
@@ -144,7 +196,7 @@ void CSession::AsyncReadBody(int total_len)
                 std::cout << "read length not match, read [" << bytes_transfered << "] , total ["
                           << total_len << "]" << std::endl;
                 Close();
-                _server->ClearSession(_uuid);
+                DealExceptionSession();
                 return;
             }
 
@@ -153,6 +205,7 @@ void CSession::AsyncReadBody(int total_len)
             _recv_msg_node->_data[_recv_msg_node->_total_len] = '\0';
             std::cout << "receive data is " << _recv_msg_node->_data << std::endl;
 
+            UpdateHeartbeat();
             LogicSystem::GetInstance()->PostMsgToQue(
                 std::make_shared<LogicNode>(shared_from_this(), _recv_msg_node));
             AsyncReadHead(HEAD_TOTAL_LEN);
@@ -165,6 +218,9 @@ void CSession::AsyncReadBody(int total_len)
 void CSession::Send(const std::string& msg, short msgid)
 {
     std::lock_guard<std::mutex> lock(_send_lock);
+    if (_b_close) {
+        return;
+    }
     std::size_t send_data_size = msg.length();
     auto sendnode = std::make_shared<SendNode>(msg.c_str(), static_cast<short>(send_data_size), msgid);
     _send_que.push_back(sendnode);
@@ -194,7 +250,7 @@ void CSession::Write()
             if (ec) {
                 std::cout << "send failed, error is " << ec.message() << std::endl;
                 Close();
-                _server->ClearSession(_uuid);
+                DealExceptionSession();
                 return;
             }
 

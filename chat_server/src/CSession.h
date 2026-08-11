@@ -4,6 +4,7 @@
 #include "protocol.h"
 
 #include <boost/asio.hpp>
+#include <ctime>
 #include <deque>
 #include <functional>
 #include <memory>
@@ -26,6 +27,10 @@ public:
     void Send(const std::string& msg, short msgid);
     void Close();
 
+    void UpdateHeartbeat();
+    bool IsHeartbeatExpired(std::time_t now);
+    void DealExceptionSession();
+
 private:
     void AsyncReadHead(int total_len);
     void AsyncReadBody(int total_len);
@@ -45,4 +50,5 @@ private:
     std::deque<std::shared_ptr<SendNode>> _send_que;
     std::mutex _send_lock;
     bool _b_close = false;
+    std::time_t _last_heartbeat = 0;
 };

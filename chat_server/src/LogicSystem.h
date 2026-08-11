@@ -42,6 +42,8 @@ private:
                          const std::string& msg_data);
     void DealChatTextMsg(std::shared_ptr<CSession> session, const short& msg_id,
                          const std::string& msg_data);
+    void HeartBeatHandler(std::shared_ptr<CSession> session, const short& msg_id,
+                          const std::string& msg_data);
 
     bool GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& userinfo);
     bool GetFriendApplyInfo(int uid, std::vector<std::shared_ptr<ApplyInfo>>& list);

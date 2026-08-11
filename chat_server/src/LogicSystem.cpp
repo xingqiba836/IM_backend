@@ -51,6 +51,9 @@ void LogicSystem::RegisterCallBacks()
     _fun_callbacks[ID_TEXT_CHAT_MSG_REQ] = std::bind(&LogicSystem::DealChatTextMsg, this,
                                                      std::placeholders::_1, std::placeholders::_2,
                                                      std::placeholders::_3);
+    _fun_callbacks[ID_HEART_BEAT_REQ] = std::bind(&LogicSystem::HeartBeatHandler, this,
+                                                  std::placeholders::_1, std::placeholders::_2,
+                                                  std::placeholders::_3);
 }
 
 void LogicSystem::PostMsgToQue(std::shared_ptr<LogicNode> msg)
@@ -210,13 +213,10 @@ void LogicSystem::LoginHandler(std::shared_ptr<CSession> session, const short& /
         rtvalue["friend_list"].append(obj);
     }
 
+    // LOGIN_COUNT is refreshed by CServer heartbeat timer (avoids lock churn on every login).
     auto server_name = ConfigMgr::Inst()["SelfServer"]["Name"];
-    auto rd_res = RedisMgr::GetInstance()->HGet(LOGIN_COUNT, server_name);
-    int count = rd_res.empty() ? 0 : std::stoi(rd_res);
-    count++;
-    RedisMgr::GetInstance()->HSet(LOGIN_COUNT, server_name, std::to_string(count));
-
     session->SetUserId(uid);
+    session->UpdateHeartbeat();
     RedisMgr::GetInstance()->Set(USERIPPREFIX + uid_str, server_name);
     UserMgr::GetInstance()->SetUserSession(uid, session);
 }
@@ -424,4 +424,19 @@ void LogicSystem::DealChatTextMsg(std::shared_ptr<CSession> session, const short
         text_msg->set_msgcontent(txt_obj["content"].asString());
     }
     ChatGrpcClient::GetInstance()->NotifyTextChatMsg(to_ip_value, text_msg_req);
+}
+
+void LogicSystem::HeartBeatHandler(std::shared_ptr<CSession> session, const short& /*msg_id*/,
+                                   const std::string& msg_data)
+{
+    Json::Reader reader;
+    Json::Value root;
+    reader.parse(msg_data, root);
+    auto uid = root["fromuid"].asInt();
+    std::cout << "receive heart beat msg, uid is " << uid << std::endl;
+
+    Json::Value rtvalue;
+    rtvalue["error"] = ErrorCodes::Success;
+    session->UpdateHeartbeat();
+    session->Send(rtvalue.toStyledString(), ID_HEARTBEAT_RSP);
 }
