@@ -16,6 +16,8 @@ TEST(ErrorCodesTest, EnumValues)
     EXPECT_EQ(ErrorCodes::PasswdUpFailed, 1008);
     EXPECT_EQ(ErrorCodes::PasswdInvalid, 1009);
     EXPECT_EQ(ErrorCodes::RPCGetFailed, 1010);
+    EXPECT_EQ(ErrorCodes::UidInvalid, 1011);
+    EXPECT_EQ(ErrorCodes::TokenInvalid, 1012);
 }
 
 TEST(XorStringTest, DoubleXorRestoresOriginal)

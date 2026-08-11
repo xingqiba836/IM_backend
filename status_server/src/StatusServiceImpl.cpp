@@ -42,6 +42,12 @@ StatusServiceImpl::StatusServiceImpl() : _server_index(0)
     }
 }
 
+void StatusServiceImpl::InsertToken(int uid, const std::string& token)
+{
+    std::lock_guard<std::mutex> guard(_token_mtx);
+    _tokens[uid] = token;
+}
+
 Status StatusServiceImpl::GetChatServer(ServerContext* /*context*/,
                                         const GetChatServerReq* request,
                                         GetChatServerRsp* reply)
@@ -59,5 +65,28 @@ Status StatusServiceImpl::GetChatServer(ServerContext* /*context*/,
     reply->set_port(server.port);
     reply->set_token(GenerateUniqueString());
     reply->set_error(ErrorCodes::Success);
+    InsertToken(request->uid(), reply->token());
+    return Status::OK;
+}
+
+Status StatusServiceImpl::Login(ServerContext* /*context*/, const LoginReq* request,
+                                LoginRsp* reply)
+{
+    auto uid = request->uid();
+    auto token = request->token();
+    std::lock_guard<std::mutex> guard(_token_mtx);
+    auto iter = _tokens.find(uid);
+    if (iter == _tokens.end()) {
+        reply->set_error(ErrorCodes::UidInvalid);
+        return Status::OK;
+    }
+    if (iter->second != token) {
+        reply->set_error(ErrorCodes::TokenInvalid);
+        return Status::OK;
+    }
+
+    reply->set_error(ErrorCodes::Success);
+    reply->set_uid(uid);
+    reply->set_token(token);
     return Status::OK;
 }

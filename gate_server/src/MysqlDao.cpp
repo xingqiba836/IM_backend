@@ -147,3 +147,35 @@ bool MysqlDao::CheckPwd(const std::string& name, const std::string& pwd, UserInf
         return false;
     }
 }
+
+std::shared_ptr<UserInfo> MysqlDao::GetUser(int uid)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return nullptr;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(
+            con->prepareStatement("SELECT uid, name, email, pwd FROM user WHERE uid = ?"));
+        pstmt->setInt(1, uid);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        if (!res->next()) {
+            pool_->returnConnection(std::move(con));
+            return nullptr;
+        }
+
+        auto user_info = std::make_shared<UserInfo>();
+        user_info->uid = res->getInt("uid");
+        user_info->name = res->getString("name");
+        user_info->email = res->getString("email");
+        user_info->pwd = res->getString("pwd");
+        pool_->returnConnection(std::move(con));
+        return user_info;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what();
+        std::cerr << " (MySQL error code: " << e.getErrorCode();
+        std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+        return nullptr;
+    }
+}

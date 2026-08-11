@@ -1,6 +1,6 @@
 #pragma once
 
-#include "const.h"
+#include "protocol.h"
 
 #include <boost/asio.hpp>
 #include <map>

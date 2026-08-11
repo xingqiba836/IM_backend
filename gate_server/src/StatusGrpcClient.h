@@ -13,6 +13,7 @@ class StatusGrpcClient : public Singleton<StatusGrpcClient> {
 public:
     ~StatusGrpcClient();
     message::GetChatServerRsp GetChatServer(int uid);
+    message::LoginRsp Login(int uid, const std::string& token);
 
 private:
     StatusGrpcClient();

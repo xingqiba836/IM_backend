@@ -105,3 +105,28 @@ message::GetChatServerRsp StatusGrpcClient::GetChatServer(int uid)
     reply.set_error(ErrorCodes::RPCFailed);
     return reply;
 }
+
+message::LoginRsp StatusGrpcClient::Login(int uid, const std::string& token)
+{
+    grpc::ClientContext context;
+    message::LoginReq request;
+    message::LoginRsp reply;
+    request.set_uid(uid);
+    request.set_token(token);
+
+    auto stub = pool_->getConnection();
+    if (!stub) {
+        reply.set_error(ErrorCodes::RPCFailed);
+        return reply;
+    }
+
+    grpc::Status status = stub->Login(&context, request, &reply);
+    pool_->returnConnection(std::move(stub));
+
+    if (status.ok()) {
+        return reply;
+    }
+
+    reply.set_error(ErrorCodes::RPCFailed);
+    return reply;
+}

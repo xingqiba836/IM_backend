@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MsgNode.h"
-#include "const.h"
+#include "protocol.h"
 
 #include <boost/asio.hpp>
 #include <deque>

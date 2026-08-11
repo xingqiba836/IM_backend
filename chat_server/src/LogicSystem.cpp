@@ -1,6 +1,11 @@
 #include "LogicSystem.h"
 
+#include "Defer.h"
 #include "LogicNode.h"
+#include "MysqlMgr.h"
+#include "StatusGrpcClient.h"
+#include "protocol.h"
+#include "error_codes.h"
 
 #include <iostream>
 #include <json/reader.h>
@@ -67,15 +72,42 @@ void LogicSystem::DealMsg()
     }
 }
 
-void LogicSystem::LoginHandler(std::shared_ptr<CSession> session, const short& msg_id,
+void LogicSystem::LoginHandler(std::shared_ptr<CSession> session, const short& /*msg_id*/,
                                const std::string& msg_data)
 {
     Json::Reader reader;
     Json::Value root;
     reader.parse(msg_data, root);
-    std::cout << "user login uid is " << root["uid"].asInt() << " user token is "
-              << root["token"].asString() << std::endl;
+    auto uid = root["uid"].asInt();
+    std::cout << "user login uid is " << uid << " user token is " << root["token"].asString()
+              << std::endl;
 
-    std::string return_str = root.toStyledString();
-    session->Send(return_str, msg_id);
+    Json::Value rtvalue;
+    Defer defer([&rtvalue, session]() {
+        std::string return_str = rtvalue.toStyledString();
+        session->Send(return_str, MSG_CHAT_LOGIN_RSP);
+    });
+
+    auto rsp = StatusGrpcClient::GetInstance()->Login(uid, root["token"].asString());
+    rtvalue["error"] = rsp.error();
+    if (rsp.error() != ErrorCodes::Success) {
+        return;
+    }
+
+    std::shared_ptr<UserInfo> user_info;
+    auto find_iter = _users.find(uid);
+    if (find_iter == _users.end()) {
+        user_info = MysqlMgr::GetInstance()->GetUser(uid);
+        if (user_info == nullptr) {
+            rtvalue["error"] = ErrorCodes::UidInvalid;
+            return;
+        }
+        _users[uid] = user_info;
+    } else {
+        user_info = find_iter->second;
+    }
+
+    rtvalue["uid"] = uid;
+    rtvalue["token"] = rsp.token();
+    rtvalue["name"] = user_info->name;
 }

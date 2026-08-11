@@ -1,16 +1,17 @@
 # IM_backend
 
-即时通讯后端：HTTP 网关（C++/Boost）+ 邮箱验证码 gRPC 服务（Node.js）。
+即时通讯后端：HTTP 网关（C++/Boost）+ 状态服务 + TCP 聊天服务 + 邮箱验证码 gRPC 服务（Node.js）。
 
 ## 目录
 
 | 目录 | 说明 |
 |------|------|
-| `gate_server/` | GateServer：对外 HTTP，对内 gRPC 客户端 |
-| `status_server/` | StatusServer：分配聊天服务器与 token（gRPC） |
+| `gate_server/` | GateServer：对外 HTTP（注册/登录/验证码），对内 gRPC 客户端 |
+| `status_server/` | StatusServer：分配 ChatServer 地址，签发/校验 token（gRPC） |
+| `chat_server/` | ChatServer：TCP 长连接，登录 token 验证与消息处理 |
 | `email_varify_server/` | VarifyServer：发邮箱验证码（gRPC） |
 
-启动顺序：**Redis** → **MySQL** → **`email_varify_server`** → **`status_server`** → **`gate_server`**。
+启动顺序：**Redis** → **MySQL** → **`email_varify_server`** → **`status_server`** → **`gate_server`** → **`chat_server`**。
 
 ---
 
@@ -147,6 +148,32 @@ cd gate_server/build
 
 看到 `GateServer started on 0.0.0.0:8080` 即成功。
 
+### 终端 3：状态服务（登录前需启动）
+
+```bash
+cd status_server
+mkdir -p build && cd build
+cmake .. && cmake --build . -j$(nproc)
+./StatusServer
+```
+
+### 终端 4：聊天 TCP 服务
+
+```bash
+cd chat_server
+mkdir -p build && cd build
+cmake .. && cmake --build . -j$(nproc)
+./ChatServer
+```
+
+默认监听 `8090`（与 `status_server/config.ini` 中 `ChatServer1.Port` 一致）。
+
+### 登录链路（简要）
+
+1. 客户端 `POST /user_login` → GateServer 验密码 → StatusServer 签发 token 并返回 ChatServer 地址  
+2. 客户端 TCP 连接 ChatServer，发送 `MSG_CHAT_LOGIN(1005)` `{uid, token}`  
+3. ChatServer 调 StatusServer `Login` 校验 token，查用户信息，回 `MSG_CHAT_LOGIN_RSP(1006)`  
+
 ---
 
 ## 五、接口测试
@@ -199,6 +226,8 @@ cd gate_server
 # 在各自终端 Ctrl+C，或
 pkill -f "node server.js"
 pkill GateServer
+pkill StatusServer
+pkill ChatServer
 ```
 
 ---

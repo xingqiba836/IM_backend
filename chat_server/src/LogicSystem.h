@@ -2,6 +2,8 @@
 
 #include "CSession.h"
 #include "Singleton.h"
+#include "const.h"
+#include "protocol.h"
 
 #include <condition_variable>
 #include <functional>
@@ -39,4 +41,5 @@ private:
     std::condition_variable _consume;
     bool _b_stop = false;
     std::map<short, MsgHandler> _fun_callbacks;
+    std::map<int, std::shared_ptr<UserInfo>> _users;
 };

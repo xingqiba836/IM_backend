@@ -2,6 +2,8 @@
 #include "CServer.h"
 #include "ConfigMgr.h"
 #include "LogicSystem.h"
+#include "MysqlMgr.h"
+#include "StatusGrpcClient.h"
 
 #include <boost/asio.hpp>
 #include <boost/asio/signal_set.hpp>
@@ -13,6 +15,8 @@ int main()
     try {
         auto& cfg = ConfigMgr::Inst();
         AsioIOServicePool::GetInstance();
+        MysqlMgr::GetInstance();
+        StatusGrpcClient::GetInstance();
         LogicSystem::GetInstance();
 
         boost::asio::io_context io_context;

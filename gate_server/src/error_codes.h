@@ -12,4 +12,6 @@ enum ErrorCodes {
     PasswdUpFailed = 1008,
     PasswdInvalid = 1009,
     RPCGetFailed = 1010,
+    UidInvalid = 1011,
+    TokenInvalid = 1012,
 };
