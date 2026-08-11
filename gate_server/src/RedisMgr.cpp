@@ -382,6 +382,26 @@ std::string RedisMgr::HGet(const std::string& key, const std::string& hkey)
     return value;
 }
 
+bool RedisMgr::HDel(const std::string& key, const std::string& hkey)
+{
+    redisContext* connect = _con_pool->getConnection();
+    if (connect == nullptr) {
+        return false;
+    }
+
+    redisReply* reply =
+        static_cast<redisReply*>(redisCommand(connect, "HDEL %s %s", key.c_str(), hkey.c_str()));
+    if (reply == nullptr || reply->type != REDIS_REPLY_INTEGER) {
+        FreeReply(reply);
+        _con_pool->returnConnection(connect);
+        return false;
+    }
+
+    FreeReply(reply);
+    _con_pool->returnConnection(connect);
+    return true;
+}
+
 bool RedisMgr::Del(const std::string& key)
 {
     redisContext* connect = _con_pool->getConnection();

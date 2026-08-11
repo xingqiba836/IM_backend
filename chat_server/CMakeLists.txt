@@ -10,6 +10,7 @@ find_package(PkgConfig REQUIRED)
 find_package(Protobuf REQUIRED)
 pkg_check_modules(JSONCPP REQUIRED jsoncpp)
 pkg_check_modules(GRPCPP REQUIRED grpc++)
+pkg_check_modules(HIREDIS REQUIRED hiredis)
 
 find_library(MYSQLCPPCONN_LIB mysqlcppconn REQUIRED)
 
@@ -27,9 +28,12 @@ add_executable(ChatServer
     src/CServer.cpp
     src/CSession.cpp
     src/LogicSystem.cpp
+    src/UserMgr.cpp
+    src/ChatGrpcClient.cpp
+    src/ChatServiceImpl.cpp
     ${GATE_SERVER_SRC}/AsioIOServicePool.cpp
     ${GATE_SERVER_SRC}/ConfigMgr.cpp
-    ${GATE_SERVER_SRC}/StatusGrpcClient.cpp
+    ${GATE_SERVER_SRC}/RedisMgr.cpp
     ${GATE_SERVER_SRC}/MysqlDao.cpp
     ${GATE_SERVER_SRC}/MysqlMgr.cpp
 )
@@ -39,6 +43,7 @@ target_include_directories(ChatServer PRIVATE
     ${GATE_SERVER_SRC}
     ${GRPC_GEN_INC}
     ${JSONCPP_INCLUDE_DIRS}
+    ${HIREDIS_INCLUDE_DIRS}
 )
 
 target_link_libraries(ChatServer PRIVATE
@@ -47,9 +52,12 @@ target_link_libraries(ChatServer PRIVATE
     Threads::Threads
     ${JSONCPP_LIBRARIES}
     ${GRPCPP_LIBRARIES}
+    ${HIREDIS_LIBRARIES}
     ${MYSQLCPPCONN_LIB}
     ${Protobuf_LIBRARIES}
     protobuf
 )
 
 configure_file(${CMAKE_SOURCE_DIR}/config.ini ${CMAKE_CURRENT_BINARY_DIR}/config.ini COPYONLY)
+configure_file(${CMAKE_SOURCE_DIR}/config.chatserver2.ini
+               ${CMAKE_CURRENT_BINARY_DIR}/config.chatserver2.ini COPYONLY)

@@ -13,6 +13,7 @@
 #include <queue>
 #include <string>
 #include <thread>
+#include <vector>
 
 class LogicNode;
 
@@ -21,7 +22,6 @@ class LogicSystem : public Singleton<LogicSystem> {
 
 public:
     ~LogicSystem();
-
     void PostMsgToQue(std::shared_ptr<LogicNode> msg);
 
 private:
@@ -34,6 +34,18 @@ private:
     void DealMsg();
     void LoginHandler(std::shared_ptr<CSession> session, const short& msg_id,
                       const std::string& msg_data);
+    void SearchInfo(std::shared_ptr<CSession> session, const short& msg_id,
+                    const std::string& msg_data);
+    void AddFriendApply(std::shared_ptr<CSession> session, const short& msg_id,
+                        const std::string& msg_data);
+    void AuthFriendApply(std::shared_ptr<CSession> session, const short& msg_id,
+                         const std::string& msg_data);
+    void DealChatTextMsg(std::shared_ptr<CSession> session, const short& msg_id,
+                         const std::string& msg_data);
+
+    bool GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& userinfo);
+    bool GetFriendApplyInfo(int uid, std::vector<std::shared_ptr<ApplyInfo>>& list);
+    bool GetFriendList(int uid, std::vector<std::shared_ptr<UserInfo>>& list);
 
     std::thread _worker_thread;
     std::queue<std::shared_ptr<LogicNode>> _msg_que;
@@ -41,5 +53,4 @@ private:
     std::condition_variable _consume;
     bool _b_stop = false;
     std::map<short, MsgHandler> _fun_callbacks;
-    std::map<int, std::shared_ptr<UserInfo>> _users;
 };

@@ -6,7 +6,6 @@
 #include <map>
 #include <mutex>
 #include <string>
-#include <vector>
 
 using grpc::ServerContext;
 using grpc::Status;
@@ -17,8 +16,10 @@ using message::LoginRsp;
 using message::StatusService;
 
 struct ChatServer {
+    std::string name;
     std::string host;
     std::string port;
+    int con_count = 0;
 };
 
 class StatusServiceImpl final : public StatusService::Service {
@@ -29,10 +30,11 @@ public:
     Status Login(ServerContext* context, const LoginReq* request, LoginRsp* reply) override;
 
 private:
+    ChatServer getChatServer();
     void InsertToken(int uid, const std::string& token);
 
-    std::vector<ChatServer> _servers;
-    int _server_index;
+    std::map<std::string, ChatServer> _servers;
     std::map<int, std::string> _tokens;
     std::mutex _token_mtx;
+    std::mutex _server_mtx;
 };

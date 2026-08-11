@@ -4,6 +4,35 @@
 
 #include <iostream>
 
+namespace {
+
+void FillUserInfo(sql::ResultSet& res, UserInfo& userInfo)
+{
+    userInfo.uid = res.getInt("uid");
+    userInfo.name = res.getString("name");
+    userInfo.email = res.getString("email");
+    userInfo.pwd = res.getString("pwd");
+    try {
+        userInfo.nick = res.getString("nick");
+        userInfo.desc = res.getString("desc");
+        userInfo.sex = res.getInt("sex");
+        userInfo.icon = res.getString("icon");
+    } catch (...) {
+        userInfo.nick = userInfo.name;
+        userInfo.desc = "";
+        userInfo.sex = 0;
+        userInfo.icon = ":/res/head_1.jpg";
+    }
+    if (userInfo.nick.empty()) {
+        userInfo.nick = userInfo.name;
+    }
+    if (userInfo.icon.empty()) {
+        userInfo.icon = ":/res/head_1.jpg";
+    }
+}
+
+} // namespace
+
 MysqlDao::MysqlDao()
 {
     auto& cfg = ConfigMgr::Inst();
@@ -80,9 +109,7 @@ bool MysqlDao::CheckEmail(const std::string& name, const std::string& email)
         return false;
     } catch (sql::SQLException& e) {
         pool_->returnConnection(std::move(con));
-        std::cerr << "SQLException: " << e.what();
-        std::cerr << " (MySQL error code: " << e.getErrorCode();
-        std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+        std::cerr << "SQLException: " << e.what() << std::endl;
         return false;
     }
 }
@@ -99,14 +126,11 @@ bool MysqlDao::UpdatePwd(const std::string& name, const std::string& newpwd)
         pstmt->setString(1, newpwd);
         pstmt->setString(2, name);
         int updateCount = pstmt->executeUpdate();
-        std::cout << "Updated rows: " << updateCount << std::endl;
         pool_->returnConnection(std::move(con));
         return updateCount > 0;
     } catch (sql::SQLException& e) {
         pool_->returnConnection(std::move(con));
-        std::cerr << "SQLException: " << e.what();
-        std::cerr << " (MySQL error code: " << e.getErrorCode();
-        std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+        std::cerr << "SQLException: " << e.what() << std::endl;
         return false;
     }
 }
@@ -119,7 +143,7 @@ bool MysqlDao::CheckPwd(const std::string& name, const std::string& pwd, UserInf
     }
     try {
         std::unique_ptr<sql::PreparedStatement> pstmt(
-            con->prepareStatement("SELECT uid, name, email, pwd FROM user WHERE name = ?"));
+            con->prepareStatement("SELECT * FROM user WHERE name = ?"));
         pstmt->setString(1, name);
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         if (!res->next()) {
@@ -133,17 +157,12 @@ bool MysqlDao::CheckPwd(const std::string& name, const std::string& pwd, UserInf
             return false;
         }
 
-        userInfo.uid = res->getInt("uid");
-        userInfo.name = res->getString("name");
-        userInfo.email = res->getString("email");
-        userInfo.pwd = origin_pwd;
+        FillUserInfo(*res, userInfo);
         pool_->returnConnection(std::move(con));
         return true;
     } catch (sql::SQLException& e) {
         pool_->returnConnection(std::move(con));
-        std::cerr << "SQLException: " << e.what();
-        std::cerr << " (MySQL error code: " << e.getErrorCode();
-        std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+        std::cerr << "SQLException: " << e.what() << std::endl;
         return false;
     }
 }
@@ -156,7 +175,7 @@ std::shared_ptr<UserInfo> MysqlDao::GetUser(int uid)
     }
     try {
         std::unique_ptr<sql::PreparedStatement> pstmt(
-            con->prepareStatement("SELECT uid, name, email, pwd FROM user WHERE uid = ?"));
+            con->prepareStatement("SELECT * FROM user WHERE uid = ?"));
         pstmt->setInt(1, uid);
         std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
         if (!res->next()) {
@@ -165,17 +184,175 @@ std::shared_ptr<UserInfo> MysqlDao::GetUser(int uid)
         }
 
         auto user_info = std::make_shared<UserInfo>();
-        user_info->uid = res->getInt("uid");
-        user_info->name = res->getString("name");
-        user_info->email = res->getString("email");
-        user_info->pwd = res->getString("pwd");
+        FillUserInfo(*res, *user_info);
         pool_->returnConnection(std::move(con));
         return user_info;
     } catch (sql::SQLException& e) {
         pool_->returnConnection(std::move(con));
-        std::cerr << "SQLException: " << e.what();
-        std::cerr << " (MySQL error code: " << e.getErrorCode();
-        std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+        std::cerr << "SQLException: " << e.what() << std::endl;
         return nullptr;
+    }
+}
+
+std::shared_ptr<UserInfo> MysqlDao::GetUser(const std::string& name)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return nullptr;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(
+            con->prepareStatement("SELECT * FROM user WHERE name = ?"));
+        pstmt->setString(1, name);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        if (!res->next()) {
+            pool_->returnConnection(std::move(con));
+            return nullptr;
+        }
+
+        auto user_info = std::make_shared<UserInfo>();
+        FillUserInfo(*res, *user_info);
+        pool_->returnConnection(std::move(con));
+        return user_info;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return nullptr;
+    }
+}
+
+bool MysqlDao::AddFriendApply(int from, int to)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return false;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->prepareStatement(
+            "INSERT INTO friend_apply (from_uid, to_uid) VALUES (?,?) "
+            "ON DUPLICATE KEY UPDATE from_uid = from_uid, to_uid = to_uid"));
+        pstmt->setInt(1, from);
+        pstmt->setInt(2, to);
+        pstmt->execute();
+        pool_->returnConnection(std::move(con));
+        return true;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool MysqlDao::AuthFriendApply(int from, int to)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return false;
+    }
+    try {
+        // from is applyer, to is accepter; update apply where from_uid=to (applicant was peer)
+        // Course: AuthFriendApply(uid, touid) where uid authenticates touid's apply
+        // so apply is from touid -> uid, status set to 1
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->prepareStatement(
+            "UPDATE friend_apply SET status = 1 WHERE from_uid = ? AND to_uid = ?"));
+        pstmt->setInt(1, to);
+        pstmt->setInt(2, from);
+        pstmt->executeUpdate();
+        pool_->returnConnection(std::move(con));
+        return true;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool MysqlDao::AddFriend(int self_id, int friend_id, const std::string& back)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return false;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->prepareStatement(
+            "INSERT IGNORE INTO friend (self_id, friend_id, back) VALUES (?,?,?)"));
+        pstmt->setInt(1, self_id);
+        pstmt->setInt(2, friend_id);
+        pstmt->setString(3, back);
+        pstmt->execute();
+
+        std::unique_ptr<sql::PreparedStatement> pstmt2(con->prepareStatement(
+            "INSERT IGNORE INTO friend (self_id, friend_id, back) VALUES (?,?,?)"));
+        pstmt2->setInt(1, friend_id);
+        pstmt2->setInt(2, self_id);
+        pstmt2->setString(3, "");
+        pstmt2->execute();
+
+        pool_->returnConnection(std::move(con));
+        return true;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool MysqlDao::GetApplyList(int to_uid, std::vector<std::shared_ptr<ApplyInfo>>& list)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return false;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->prepareStatement(
+            "SELECT apply.from_uid, apply.status, user.name, user.nick, user.sex, user.icon, "
+            "user.`desc` FROM friend_apply AS apply JOIN user ON apply.from_uid = user.uid "
+            "WHERE apply.to_uid = ?"));
+        pstmt->setInt(1, to_uid);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        while (res->next()) {
+            auto apply_ptr = std::make_shared<ApplyInfo>(
+                res->getInt("from_uid"), res->getString("name"), res->getString("desc"),
+                res->getString("icon"), res->getString("nick"), res->getInt("sex"),
+                res->getInt("status"));
+            list.push_back(apply_ptr);
+        }
+        pool_->returnConnection(std::move(con));
+        return true;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool MysqlDao::GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo>>& list)
+{
+    auto con = pool_->getConnection();
+    if (con == nullptr) {
+        return false;
+    }
+    try {
+        std::unique_ptr<sql::PreparedStatement> pstmt(con->prepareStatement(
+            "SELECT u.*, f.back FROM friend AS f JOIN user AS u ON f.friend_id = u.uid "
+            "WHERE f.self_id = ?"));
+        pstmt->setInt(1, self_id);
+        std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+        while (res->next()) {
+            auto info = std::make_shared<UserInfo>();
+            FillUserInfo(*res, *info);
+            try {
+                info->back = res->getString("back");
+            } catch (...) {
+                info->back = "";
+            }
+            list.push_back(info);
+        }
+        pool_->returnConnection(std::move(con));
+        return true;
+    } catch (sql::SQLException& e) {
+        pool_->returnConnection(std::move(con));
+        std::cerr << "SQLException: " << e.what() << std::endl;
+        return false;
     }
 }

@@ -11,7 +11,16 @@
 | `chat_server/` | ChatServer：TCP 长连接，登录 token 验证与消息处理 |
 | `email_varify_server/` | VarifyServer：发邮箱验证码（gRPC） |
 
-启动顺序：**Redis** → **MySQL** → **`email_varify_server`** → **`status_server`** → **`gate_server`** → **`chat_server`**。
+启动顺序：**Redis** → **MySQL** → **`email_varify_server`** → **`status_server`** → **`gate_server`** → **`chat_server`**（可再起第二实例用 `config.chatserver2.ini`）。
+
+### 当前后端能力（概览）
+
+- HTTP：注册 / 验证码 / 重置密码 / 登录  
+- StatusServer：签发 token（写入 Redis）、按 `LOGIN_COUNT` 负载均衡分配 ChatServer  
+- ChatServer TCP：登录验 token、搜索用户、好友申请/认证、文字消息（含跨服 gRPC 通知）  
+- ChatServer gRPC：`NotifyAddFriend` / `NotifyAuthFriend` / `NotifyTextChatMsg`  
+
+消息号见 `chat_server/src/protocol.h`（1005–1017）。
 
 ---
 

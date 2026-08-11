@@ -19,6 +19,8 @@ public:
 
     tcp::socket& GetSocket();
     const std::string& GetUuid() const { return _uuid; }
+    void SetUserId(int uid) { _user_uid = uid; }
+    int GetUserId() const { return _user_uid; }
 
     void Start();
     void Send(const std::string& msg, short msgid);
@@ -36,6 +38,7 @@ private:
     tcp::socket _socket;
     CServer* _server = nullptr;
     std::string _uuid;
+    int _user_uid = 0;
     char _data[MAX_LENGTH]{};
     std::shared_ptr<RecvNode> _recv_head_node;
     std::shared_ptr<RecvNode> _recv_msg_node;

@@ -1,4 +1,5 @@
 #include "ConfigMgr.h"
+#include "RedisMgr.h"
 #include "StatusServiceImpl.h"
 
 #include <boost/asio.hpp>
@@ -13,6 +14,8 @@ namespace {
 
 void RunServer()
 {
+    RedisMgr::GetInstance();
+
     auto& cfg = ConfigMgr::Inst();
     std::string host = cfg["StatusServer"]["Host"];
     if (host.empty()) {

@@ -2,6 +2,7 @@
 
 #include "AsioIOServicePool.h"
 #include "CSession.h"
+#include "UserMgr.h"
 
 #include <iostream>
 #include <utility>
@@ -38,5 +39,9 @@ void CServer::HandleAccept(std::shared_ptr<CSession> new_session,
 void CServer::ClearSession(const std::string& uuid)
 {
     std::lock_guard<std::mutex> lock(_mutex);
-    _sessions.erase(uuid);
+    auto it = _sessions.find(uuid);
+    if (it != _sessions.end()) {
+        UserMgr::GetInstance()->RmvUserSession(it->second->GetUserId());
+        _sessions.erase(it);
+    }
 }
